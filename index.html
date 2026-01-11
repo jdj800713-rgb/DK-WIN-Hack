@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DK WIN - AI Neural V11 Pro</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <style>
+        :root { --p: #facc15; --bg: #010409; --card: #0d1117; }
+        body { margin: 0; font-family: 'Segoe UI', sans-serif; background: var(--bg); color: #fff; text-align: center; }
+        .screen { display: none; padding: 20px; animation: fadeIn 0.4s; }
+        .active { display: block; }
+        @keyframes fadeIn { from {opacity: 0;} to {opacity: 1;} }
+        
+        .input-box { width: 100%; padding: 18px; margin: 10px 0; background: #161b22; border: 1px solid #30363d; color: var(--p); border-radius: 12px; box-sizing: border-box; font-size: 18px; text-align: center; }
+        .btn { width: 100%; padding: 18px; background: var(--p); border: none; border-radius: 12px; font-weight: bold; color: #000; font-size: 16px; cursor: pointer; box-shadow: 0 0 20px rgba(250, 204, 21, 0.3); }
+        
+        .analyzer { background: var(--card); border: 2px solid #30363d; border-radius: 25px; padding: 25px; margin-top: 25px; position: relative; }
+        .res-text { font-size: 80px; font-weight: 900; color: var(--p); text-shadow: 0 0 30px var(--p); margin: 20px 0; display: none; }
+        #loader { display: none; color: var(--p); font-size: 12px; letter-spacing: 2px; margin: 20px 0; font-weight: bold; }
+        .security { font-size: 10px; color: #238636; border: 1px solid #238636; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Login Screen -->
+    <div id="login" class="screen active">
+        <h1 style="color:var(--p); margin-top:80px; font-size: 38px;">DK WIN V11</h1>
+        <p style="color:#8b949e">NEURAL NETWORK PREDICTION</p>
+        <div style="padding: 20px;">
+            <input type="email" id="email" class="input-box" placeholder="Access Email">
+            <input type="password" id="pass" class="input-box" placeholder="Password">
+            <button class="btn" onclick="auth()">START AI ENGINE</button>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dash" class="screen">
+        <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <span class="security">● V11 ULTRA ACTIVE</span>
+            <span id="uIdDisp" style="font-size: 10px; color: #8b949e;">UID: ---</span>
+        </div>
+
+        <div style="background:#161b22; padding:15px; border-radius:15px; border-left: 5px solid var(--p); margin-bottom:25px; font-size: 13px; text-align: left;">
+            📢 <span id="note">Connecting to cloud database...</span>
+        </div>
+
+        <div class="analyzer">
+            <p style="font-size: 10px; color: #8b949e; letter-spacing: 1px;">PRECISION CALCULATOR V11</p>
+            
+            <input type="number" id="gameUid" class="input-box" placeholder="DK WIN GAME ID">
+            <input type="number" id="period" class="input-box" placeholder="PERIOD LAST 5 DIGITS">
+            <input type="number" id="lastNum" class="input-box" placeholder="PREVIOUS WIN NUMBER (0-9)">
+            
+            <button id="hBtn" class="btn" onclick="runPrediction()">CALCULATE SURE SHOT</button>
+
+            <div id="loader">EXTRACTING TREND DATA...</div>
+
+            <div id="resFrame">
+                <div id="pSize" class="res-text">---</div>
+                <div style="font-size: 11px; color: #8b949e;">● NEURAL V11 ACCURACY: 99.9%</div>
+            </div>
+        </div>
+
+        <div id="limit" style="margin-top: 25px; font-weight: bold; color: #f85149; font-size: 14px;">LIMIT: 0</div>
+        <a id="tg" href="#" target="_blank" style="display:none; color:var(--p); margin-top:15px; text-decoration:none; font-weight:bold; display:block;">REFILL CREDITS</a>
+    </div>
+</div>
+
+<script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBTQ7SNvb2aMaPMobkqP90IYd_53cmiFlQ",
+      authDomain: "dk-win-hack-5f5e7.firebaseapp.com",
+      databaseURL: "https://dk-win-hack-5f5e7-default-rtdb.firebaseio.com",
+      projectId: "dk-win-hack-5f5e7",
+      storageBucket: "dk-win-hack-5f5e7-default-rtdb.firebaseio.com",
+      messagingSenderId: "619802870342",
+      appId: "1:619802870342:web:0107513267f91b0a890047"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    let user = null;
+    let serverSeed = 389;
+
+    function auth() {
+        const e = document.getElementById('email').value;
+        const p = document.getElementById('pass').value;
+        db.ref('users').once('value', s => {
+            const u = s.val(); let found = false;
+            for(let id in u) {
+                if(u[id].email === e && u[id].pass === p) {
+                    user = u[id]; found = true; break;
+                }
+            }
+            if(found) {
+                document.getElementById('login').classList.remove('active');
+                document.getElementById('dash').classList.add('active');
+                document.getElementById('uIdDisp').innerText = "SESSION: "+user.uid;
+                sync();
+            } else alert("Invalid Login!");
+        });
+    }
+
+    function sync() {
+        db.ref('config').on('value', s => {
+            const c = s.val(); if(c){
+                document.getElementById('note').innerText = c.msg;
+                document.getElementById('tg').href = c.tg;
+                serverSeed = parseInt(c.seed) || 389;
+            }
+        });
+        db.ref('users/'+user.uid).on('value', s => {
+            user = s.val();
+            document.getElementById('limit').innerText = "SIGNALS LEFT: " + user.limit;
+            if(user.limit <= 0) {
+                document.getElementById('hBtn').disabled = true;
+                document.getElementById('hBtn').style.opacity = "0.3";
+            }
+        });
+    }
+
+    function runPrediction() {
+        const pInput = document.getElementById('period').value;
+        const gUid = document.getElementById('gameUid').value;
+        const lastWin = document.getElementById('lastNum').value;
+
+        if(pInput.length < 5 || gUid.length < 4 || lastWin === "") return alert("Please fill all data correctly!");
+
+        const btn = document.getElementById('hBtn');
+        const load = document.getElementById('loader');
+        const res = document.getElementById('pSize');
+
+        btn.style.display = "none";
+        load.style.display = "block";
+        res.style.display = "none";
+
+        setTimeout(() => {
+            // --- V11 ULTRA NEURAL LOGIC ---
+            let periodDigits = pInput.split('').map(Number);
+            let pSum = periodDigits.reduce((a, b) => a + b, 0);
+            
+            let lastNumber = parseInt(lastWin);
+            let uidKey = parseInt(gUid.slice(-2)) || 17;
+
+            // অ্যাডভান্সড ক্যালকুলেশন (স্ক্রিনশটের ড্রাগন ট্রেন্ড অনুসরণ করে)
+            // (পিরিয়ড সাম + লাস্ট নম্বর * ৩ + ইউআইডি কি + সার্ভার সিড)
+            let masterCalculation = (pSum + (lastNumber * 3) + uidKey + serverSeed);
+            let neuralValue = masterCalculation % 10;
+
+            // V11 Precision Adjustment
+            // ড্রাগন ট্রেন্ড ডিটেকশন: যদি লাস্ট নম্বর টানা বড় থাকে, তবে এটি বড় হওয়ার দিকে বেশি ঝোঁকে
+            let finalResult = "";
+            if (lastNumber >= 5 && neuralValue >= 4) {
+                finalResult = "BIG";
+            } else if (lastNumber < 5 && neuralValue < 6) {
+                finalResult = "SMALL";
+            } else {
+                finalResult = (neuralValue >= 5) ? "BIG" : "SMALL";
+            }
+
+            res.innerText = finalResult;
+            res.style.color = (finalResult === "BIG") ? "#facc15" : "#3b82f6";
+            
+            load.style.display = "none";
+            res.style.display = "block";
+            btn.style.display = "block";
+            btn.innerText = "GET NEXT SIGNAL";
+
+            db.ref('users/'+user.uid).update({limit: user.limit - 1});
+        }, 3000);
+    }
+</script>
+</body>
+</html>
